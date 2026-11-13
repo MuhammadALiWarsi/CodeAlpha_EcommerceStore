@@ -1,0 +1,77 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Shop{% endblock %} · Carryall</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: "#faf7f2",
+            ink: "#1f1b16",
+            muted: "#6b6358",
+            line: "#e6dfd3",
+            accent: "#2f5d50",
+            clay: "#a8481f",
+          },
+          fontFamily: {
+            sans: ["Inter", "system-ui", "sans-serif"],
+            display: ["Fraunces", "Georgia", "serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="min-h-screen flex flex-col font-sans" data-placeholder="{% static 'img/placeholder.svg' %}">
+  <header class="border-b border-line">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+      <a href="{% url 'product_list' %}" class="font-display text-2xl font-semibold tracking-tight">Carryall</a>
+      <nav class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium" aria-label="Main">
+        <a href="{% url 'product_list' %}" class="hover:text-accent">Shop</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'order_list' %}" class="hover:text-accent">Orders</a>
+          <a href="{% url 'cart' %}" class="hover:text-accent">
+            Cart <span class="ml-0.5 inline-block min-w-[1.375rem] text-center rounded-full bg-accent text-white text-xs px-1.5 py-0.5" data-cart-count>{{ cart_count }}</span>
+          </a>
+          <span class="text-muted font-normal">{{ user.username }}</span>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="link-quiet">Log out</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}" class="hover:text-accent">Log in</a>
+          <a href="{% url 'register' %}" class="btn btn-primary !py-1.5 !px-3 !text-sm">Register</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+    {% if messages %}
+      <div class="space-y-2 mb-6">
+        {% for message in messages %}
+          <div class="notice notice-{{ message.level_tag }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="border-t border-line">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-sm text-muted">Carryall is a demo store. No payment is taken and nothing ships.</div>
+  </footer>
+
+  <div id="toasts" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 space-y-2 z-50" role="status" aria-live="polite"></div>
+  <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

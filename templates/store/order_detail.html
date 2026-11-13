@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.pk }}{% endblock %}
+{% block content %}
+<div class="max-w-3xl">
+  {% if just_placed %}
+    <h1 class="font-display text-3xl font-semibold">Thank you for your order</h1>
+    <p class="mt-2 mb-6 text-muted">We've received order #{{ order.pk }} and will get it moving soon.</p>
+  {% else %}
+    <a href="{% url 'order_list' %}" class="link-quiet">&larr; All orders</a>
+    <h1 class="font-display text-3xl font-semibold mt-4 mb-6">Order #{{ order.pk }}</h1>
+  {% endif %}
+
+  {% include "store/_order_card.html" %}
+
+  <section class="mt-6">
+    <h2 class="font-medium mb-1">Shipping to</h2>
+    <p class="text-sm text-muted">{{ order.shipping_address|linebreaksbr }}{% if order.phone %}<br>{{ order.phone }}{% endif %}</p>
+  </section>
+
+  {% if just_placed %}
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href="{% url 'order_list' %}" class="btn btn-outline">View all orders</a>
+      <a href="{% url 'product_list' %}" class="btn btn-primary">Keep shopping</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

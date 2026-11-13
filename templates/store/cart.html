@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load store_extras %}
+{% block title %}Your cart{% endblock %}
+{% block content %}
+<h1 class="font-display text-3xl font-semibold mb-6">Your cart</h1>
+
+{% if cart.items.all %}
+  <div class="grid lg:grid-cols-3 gap-8 lg:gap-12 items-start">
+    <ul class="lg:col-span-2 divide-y divide-line border-y border-line">
+      {% for item in cart.items.all %}
+        <li class="flex gap-4 py-5" data-cart-row>
+          <a href="{{ item.product.get_absolute_url }}" class="shrink-0 self-start overflow-hidden rounded-md border border-line bg-white">
+            {% include "store/_product_image.html" with product=item.product classes="w-20 h-20 sm:w-24 sm:h-24 object-cover" %}
+          </a>
+          <div class="flex-1 min-w-0">
+            <div class="flex justify-between gap-4">
+              <a href="{{ item.product.get_absolute_url }}" class="font-medium hover:text-accent">{{ item.product.title }}</a>
+              <span class="font-semibold" data-line-total>{{ item.line_total|money }}</span>
+            </div>
+            <p class="text-sm text-muted">{{ item.product.price|money }} each</p>
+            <p class="mt-1 text-sm text-clay{% if not item.over_stock %} hidden{% endif %}" data-stock-warning>
+              {% if item.product.in_stock %}Only {{ item.product.stock }} left. Lower the quantity to check out.{% else %}Sold out. Remove this item to check out.{% endif %}
+            </p>
+            <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <form method="post" action="{% url 'cart_update' item.pk %}" data-cart-update class="flex items-center gap-2">
+                {% csrf_token %}
+                {% include "store/_quantity.html" with value=item.quantity max=item.product.stock %}
+                <button type="submit" class="btn btn-outline js-hide">Update</button>
+              </form>
+              <form method="post" action="{% url 'cart_remove' item.pk %}" data-cart-remove>
+                {% csrf_token %}
+                <button type="submit" class="link-quiet">Remove</button>
+              </form>
+            </div>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+
+    <aside class="bg-white border border-line rounded-lg p-5">
+      <div class="flex justify-between items-baseline">
+        <span class="font-medium">Subtotal</span>
+        <span class="text-xl font-semibold" data-subtotal>{{ cart.subtotal|money }}</span>
+      </div>
+      <a href="{% url 'checkout' %}" class="btn btn-primary w-full mt-5{% if not cart.can_checkout %} hidden{% endif %}" data-checkout-link>Proceed to checkout</a>
+      <p class="mt-4 text-sm text-clay{% if cart.can_checkout %} hidden{% endif %}" data-checkout-blocked>Fix the highlighted items to check out.</p>
+    </aside>
+  </div>
+{% else %}
+  <div class="py-16 text-center">
+    <p class="text-muted">Your cart is empty.</p>
+    <a href="{% url 'product_list' %}" class="btn btn-primary mt-4">Browse products</a>
+  </div>
+{% endif %}
+{% endblock %}

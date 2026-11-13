@@ -1,0 +1,1 @@
+{% load static %}<img src="{% if product.image_url %}{{ product.image_url }}{% else %}{% static 'img/placeholder.svg' %}{% endif %}" alt="{{ product.title }}" class="{{ classes }}" loading="lazy">

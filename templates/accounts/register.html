@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="max-w-sm mx-auto">
+  <h1 class="font-display text-3xl font-semibold mb-6">Create an account</h1>
+  <form method="post" action="{% url 'register' %}">
+    {% csrf_token %}
+    {% for error in form.non_field_errors %}<p class="form-error mb-4">{{ error }}</p>{% endfor %}
+    {% for field in form %}
+      {% include "_field.html" %}
+    {% endfor %}
+    <button type="submit" class="btn btn-primary w-full mt-2">Register</button>
+  </form>
+  <p class="mt-6 text-sm text-muted">Already have an account? <a href="{% url 'login' %}" class="text-accent font-medium underline underline-offset-2">Log in</a></p>
+</div>
+{% endblock %}

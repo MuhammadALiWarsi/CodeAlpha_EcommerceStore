@@ -1,0 +1,1 @@
+{% if not product.in_stock %}<span class="tag tag-sold-out">Sold out</span>{% elif product.low_stock %}<span class="tag tag-low">Only {{ product.stock }} left</span>{% else %}<span class="tag tag-in-stock">In stock</span>{% endif %}

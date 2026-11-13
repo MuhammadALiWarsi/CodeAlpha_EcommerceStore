@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load store_extras %}
+{% block title %}Shop{% endblock %}
+{% block content %}
+<section class="mb-8 sm:mb-10">
+  <h1 class="font-display text-3xl sm:text-4xl font-semibold tracking-tight">Good things for every day</h1>
+  <p class="mt-2 text-muted max-w-xl">Well-made essentials for the commute, the desk and the kitchen table.</p>
+</section>
+
+{% if products %}
+  <ul class="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
+    {% for product in products %}
+      <li class="flex flex-col">
+        <a href="{{ product.get_absolute_url }}" class="block overflow-hidden rounded-lg bg-white border border-line group">
+          {% include "store/_product_image.html" with classes="w-full aspect-[4/3] object-cover transition-transform duration-300 group-hover:scale-[1.03]" %}
+        </a>
+        <div class="mt-3 flex-1">
+          <a href="{{ product.get_absolute_url }}" class="font-medium hover:text-accent">{{ product.title }}</a>
+          <div class="mt-1 flex items-center justify-between gap-2">
+            <span class="text-lg font-semibold">{{ product.price|money }}</span>
+            {% include "store/_stock_tag.html" %}
+          </div>
+        </div>
+        {% if product.in_stock %}
+          <form method="post" action="{% url 'cart_add' product.pk %}" data-add-to-cart class="mt-3">
+            {% csrf_token %}
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="btn btn-primary w-full">Add to Cart</button>
+          </form>
+        {% else %}
+          <button type="button" class="btn btn-primary w-full mt-3" disabled>Sold out</button>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="py-16 text-center text-muted">
+    <p>No products yet.</p>
+    <p class="mt-1 text-sm">Run <code>python manage.py seed_products</code> to add the samples.</p>
+  </div>
+{% endif %}
+{% endblock %}
